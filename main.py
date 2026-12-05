@@ -49,6 +49,26 @@ def problems(text):
     return found
 
 
+def emit(text):
+    """Write `text` to entry.txt and read it back; 0 on success, 1 on failure."""
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+    with open(target, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != text:
+        print("read-back mismatch: file does not hold the entry",
+              file=sys.stderr)
+        return 1
+
+    print("wrote %s (%d characters, %d words)"
+          % (target, len(text), len(text.split())))
+    return 0
+
+
 def main():
     faults = problems(EXCUSE)
     if faults:
@@ -56,22 +76,7 @@ def main():
             print("gate rejected: " + fault, file=sys.stderr)
         return 1
 
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8", newline="") as handle:
-        handle.write(EXCUSE)
-
-    with open(target, "r", encoding="utf-8", newline="") as handle:
-        written = handle.read()
-    if written != EXCUSE:
-        print("read-back mismatch: file does not hold the entry",
-              file=sys.stderr)
-        return 1
-
-    print("wrote %s (%d characters, %d words)"
-          % (target, len(EXCUSE), len(EXCUSE.split())))
-    return 0
+    return emit(EXCUSE)
 
 
 if __name__ == "__main__":
